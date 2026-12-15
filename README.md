@@ -23,20 +23,20 @@ Tujuan repository ini adalah mendokumentasikan proses pembelajaran dan penerapan
 
 | Bab | Materi | Notebook |
 |:---:|---|---|
-| 01 | Alur Kerja ML Dasar dengan Iris dan KNN | [Buka Notebook](notebooks/Praktikum_Bab1_Alur_Kerja_ML_Iris_KNN.ipynb) |
-| 02 | CRISP-DM, Bias, dan Variance | [Buka Notebook](notebooks/Praktikum_Bab2_CRISP-DM_Bias_Variance.ipynb) |
-| 03 | Missing Value, Outlier, dan Imbalanced Data | [Buka Notebook](notebooks/Praktikum_Bab3_Imputasi_Imbalanced_Data.ipynb) |
-| 04 | Feature Selection dan Pipeline | [Buka Notebook](notebooks/Praktikum_Bab4_Feature_Selection_Pipeline.ipynb) |
-| 05 | Pruning pada Decision Tree | [Buka Notebook](notebooks/Praktikum_Bab5_Pruning_Decision_Tree.ipynb) |
-| 06 | KNN, Naive Bayes, dan Klasifikasi Teks | [Buka Notebook](notebooks/Praktikum_Bab6_KNN_Naive_Bayes.ipynb) |
-| 07 | Evaluasi Model Klasifikasi | [Buka Notebook](notebooks/Praktikum_Bab7_Evaluasi_Model.ipynb) |
-| 08 | Support Vector Machine (SVM) | [Buka Notebook](notebooks/Praktikum_Bab8_SVM.ipynb) |
-| 09 | Ensemble Learning | [Buka Notebook](notebooks/Praktikum_Bab9_Ensemble_Learning.ipynb) |
-| 10 | Clustering: K-Means, Hierarchical, dan DBSCAN | [Buka Notebook](notebooks/Praktikum_Bab10_Clustering.ipynb) |
-| 11 | Reduksi Dimensi: PCA, t-SNE, dan LDA | [Buka Notebook](notebooks/Praktikum_Bab11_Reduksi_Dimensi.ipynb) |
-| 12 | Neural Network (MLP) dengan Keras | [Buka Notebook](notebooks/Praktikum_Bab12_Neural_Network_MLP.ipynb) |
-| 13 | CNN dan Transfer Learning | [Buka Notebook](notebooks/Praktikum_Bab13_CNN_Transfer_Learning.ipynb) |
-| 14 | Tuning, Pemilihan Model, dan Deployment | [Buka Notebook](notebooks/Praktikum_Bab14_Deployment_Model.ipynb) |
+| 01 | Alur Kerja ML Dasar dengan Iris dan KNN | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab1_Alur_Kerja_ML_SMOTE_KNN.ipynb) |
+| 02 | CRISP-DM, Bias, dan Variance | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab2_CRISP-DM_Bias_Variance.ipynb) |
+| 03 | Missing Value, Outlier, dan Imbalanced Data | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab3_Imputasi_Imbalanced_Data.ipynb) |
+| 04 | Feature Selection dan Pipeline | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab4_Feature_Selection_Pipeline.ipynb) |
+| 05 | Pruning pada Decision Tree | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab5_Pruning_Decision_Tree.ipynb) |
+| 06 | KNN, Naive Bayes, dan Klasifikasi Teks | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab6_KNN_Naive_Bayes.ipynb) |
+| 07 | Evaluasi Model Klasifikasi | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab7_Evaluasi_Model.ipynb) |
+| 08 | Support Vector Machine (SVM) | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab8_SVM.ipynb) |
+| 09 | Ensemble Learning | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab9_Ensemble_Learning.ipynb) |
+| 10 | Clustering: K-Means, Hierarchical, dan DBSCAN | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab10_Clustering.ipynb) |
+| 11 | Reduksi Dimensi: PCA, t-SNE, dan LDA | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab11_Reduksi_Dimensi.ipynb) |
+| 12 | Neural Network (MLP) dengan Keras | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab12_Neural_Network_MLP.ipynb) |
+| 13 | CNN dan Transfer Learning | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab13_CNN_Transfer_Learning.ipynb) |
+| 14 | Tuning, Pemilihan Model, dan Deployment | [Buka Notebook](https://colab.research.google.com/github/novalmon66-spec/praktikum-machine-learning/blob/main/notebook/Praktikum_Bab14_Deployment_Model.ipynb) |
 
 ## 🛠️ Teknologi dan Library
 
@@ -113,8 +113,6 @@ praktikum-machine-learning/
 
 - Jalankan sel notebook secara berurutan dari atas ke bawah.
 - Hasil eksperimen dapat berbeda bergantung pada versi library, pembagian data, dan lingkungan eksekusi.
-- Notebook Bab 13 dan Bab 14 dapat membutuhkan resource atau konfigurasi tambahan.
-- Dataset yang diunduh atau dibuat saat notebook dijalankan mungkin tidak disimpan di repository ini.
 
 ---
 

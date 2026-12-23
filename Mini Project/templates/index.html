@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediksi Kualitas Udara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f2f5f3; --panel:#fff; --ink:#15262b; --muted:#5c6f73; --line:#d8e1de;
+  --brand:#0f6b66; --brand-dark:#0a4e4a; --soft:#e4efec;
+  --baik:#2f9e5b; --sedang:#2f7fc1; --tidak:#e0a800; --sangat:#d64533; --bahaya:#1c1c1c;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{margin:0;line-height:1.25}
+h2{font-size:1.15rem}
+h3{font-size:.98rem}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+header{background:var(--brand-dark);color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 0}
+.top h1{font-size:1.35rem;font-weight:800;letter-spacing:-.01em}
+.top p{color:#b9d6d2;font-size:.88rem}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav button{background:none;border:0;color:#b9d6d2;font:inherit;font-weight:600;padding:10px 16px;cursor:pointer;border-radius:8px 8px 0 0;white-space:nowrap}
+nav button[aria-selected="true"]{background:var(--bg);color:var(--ink)}
+nav button:hover:not([aria-selected="true"]){color:#fff}
+:focus-visible{outline:3px solid #7cc5bd;outline-offset:2px}
+main{padding:22px 0 60px}
+section.tab{display:none}
+section.tab.aktif{display:block}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card>h2,.card>h3{margin-bottom:12px}
+.stat b{display:block;font-size:1.9rem;font-weight:800;line-height:1.1;color:var(--brand-dark)}
+.stat span{color:var(--muted);font-size:.85rem}
+.stack>*+*{margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:700;background:#f7faf9}
+.scroll{overflow-x:auto}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.btn{display:inline-block;text-decoration:none;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--brand-dark)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.alt{background:#fff;color:var(--brand-dark);border:1px solid var(--brand)}
+.btn.alt:hover{background:var(--soft)}
+.btn.bahaya{background:#fff;color:var(--sangat);border:1px solid var(--sangat)}
+.btn.bahaya:hover{background:#fdeeed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.f{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input[type=number],select{width:100%;padding:9px 11px;border:1px solid #b8c7c3;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fields small{color:var(--muted)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer}
+.chip:hover{background:var(--soft)}
+.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-weight:700;font-size:.8rem}
+.langkah{margin:0;padding-left:18px}
+.langkah li{margin:5px 0}
+.hasil{border-radius:var(--radius);padding:22px;color:#fff}
+.hasil .kat{font-size:1.9rem;font-weight:800;line-height:1.15}
+.hasil .kyn{opacity:.92;margin-top:4px}
+.chart-box{position:relative;height:260px}
+.msg{padding:10px 14px;border-radius:8px;font-size:.9rem;margin-top:12px}
+.msg.err{background:#fdeeed;color:#8e2519;border:1px solid #f1bdb7}
+.msg.ok{background:#e6f5ec;color:#1d6a3d;border:1px solid #b7dfc6}
+.cm td,.cm th{text-align:center}
+.cm td.diag{font-weight:800}
+.big{font-size:2.6rem;font-weight:800;color:var(--brand-dark);line-height:1}
+.kosong{padding:26px;text-align:center;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Prediksi kualitas udara</h1>
+        <p>Klasifikasi kategori ISPU dari sub-indeks polutan dengan machine learning</p>
+      </div>
+      <p id="infoModel"></p>
+    </div>
+    <nav role="tablist" aria-label="Menu">
+      <button role="tab" data-tab="dashboard" aria-selected="true">Dashboard</button>
+      <button role="tab" data-tab="training" aria-selected="false">Training model</button>
+      <button role="tab" data-tab="prediksi" aria-selected="false">Prediksi</button>
+      <button role="tab" data-tab="riwayat" aria-selected="false">Riwayat</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ===================== DASHBOARD ===================== -->
+<section class="tab aktif" id="tab-dashboard">
+  <div class="grid g4" id="statDataset"></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h2>Sebaran kategori</h2>
+      <div class="chart-box"><canvas id="chDistribusi"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Dataset CSV</h2>
+      <p class="small" style="margin-bottom:8px"><b>Dataset publik:</b> ISPU DKI Jakarta 2024–2025 (Dinas Lingkungan Hidup DKI Jakarta melalui Satu Data Jakarta), data harian dari 5 stasiun pemantau.</p>
+      <p class="muted small" style="margin-bottom:12px">Fitur berupa sub-indeks ISPU (0–500) tiap polutan; target <code>kategori</code>. Unggah CSV baru harus memuat kolom <code>pm10, pm25, so2, co, o3, no2, kategori</code> (nama kolom asli seperti <code>pm_sepuluh</code> juga diterima) dan langsung melatih ulang model.</p>
+      <div class="row">
+        <a class="btn alt" href="/unduh-dataset" style="text-decoration:none">Unduh dataset</a>
+        <label class="btn" for="fileCsv">Unggah CSV</label>
+        <input type="file" id="fileCsv" accept=".csv" hidden>
+      </div>
+      <div id="msgUnggah"></div>
+      <h3 style="margin:18px 0 8px">Fitur dan target</h3>
+      <div class="scroll"><table id="tabelFitur"></table></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Statistik fitur</h2>
+    <div class="scroll"><table id="tabelStatistik"></table></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>10 baris pertama</h2>
+    <div class="scroll"><table id="tabelPreview"></table></div>
+  </div>
+</section>
+
+<!-- ===================== TRAINING ===================== -->
+<section class="tab" id="tab-training">
+  <div class="grid g2">
+    <div class="card">
+      <h2>Preprocessing otomatis</h2>
+      <p class="muted small" style="margin-bottom:10px">Dijalankan setiap kali model dilatih.</p>
+      <ol class="langkah" id="langkahPre"></ol>
+    </div>
+    <div class="card">
+      <h2>Latih model</h2>
+      <div class="stack">
+        <div>
+          <label class="f" for="algoritma">Algoritma</label>
+          <select id="algoritma">
+            {% for a in algoritma %}<option>{{ a }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="f" for="testSize">Data uji: <span id="testLabel">20</span>%</label>
+          <input type="range" id="testSize" min="10" max="40" step="5" value="20">
+        </div>
+        <button class="btn" id="btnLatih">Latih model</button>
+        <div id="msgLatih"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Bandingkan model dan tuning hyperparameter</h2>
+    <p class="muted small" style="margin-bottom:12px">Keempat algoritma dicoba dengan GridSearchCV (cross-validation 5 lipatan) pada data latih. Model dengan akurasi validasi silang tertinggi dipilih dan langsung dipakai untuk prediksi. Porsi data uji mengikuti pengaturan di atas; prosesnya sekitar 15–30 detik.</p>
+    <button class="btn" id="btnBanding">Jalankan perbandingan dan tuning</button>
+    <div id="msgBanding"></div>
+    <div id="hasilBanding"></div>
+  </div>
+
+  <div id="hasilTraining" style="margin-top:16px"></div>
+</section>
+
+<!-- ===================== PREDIKSI ===================== -->
+<section class="tab" id="tab-prediksi">
+  <div class="grid g2">
+    <div class="card">
+      <h2>Masukkan sub-indeks ISPU</h2>
+      <p class="muted small" style="margin-bottom:12px">Isi nilai sub-indeks tiap polutan (0–500), sama seperti kolom pada dataset.</p>
+      <form id="formPrediksi" class="stack" novalidate>
+        <div class="fields">
+          {% for f in fitur %}
+          <div>
+            <label class="f" for="in-{{ f }}">{{ nama_fitur[f] }} <small>indeks</small></label>
+            <input type="number" step="any" min="0" max="500" id="in-{{ f }}" name="{{ f }}" required>
+          </div>
+          {% endfor %}
+        </div>
+        <div>
+          <p class="small muted" style="margin-bottom:6px">Isi dengan contoh:</p>
+          <div class="row" id="contoh"></div>
+        </div>
+        <div class="row">
+          <button class="btn" type="submit" id="btnPrediksi">Prediksi</button>
+          <button class="btn alt" type="reset">Kosongkan</button>
+        </div>
+        <div id="msgPrediksi"></div>
+      </form>
+    </div>
+    <div id="hasilPrediksi">
+      <div class="card kosong">Hasil prediksi akan muncul di sini.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RIWAYAT ===================== -->
+<section class="tab" id="tab-riwayat">
+  <div class="grid g2">
+    <div class="card">
+      <h2>Ringkasan</h2>
+      <div class="chart-box"><canvas id="chRiwayat"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Kelola riwayat</h2>
+      <p class="muted small" style="margin-bottom:12px">Riwayat disimpan di <code>data/riwayat.json</code> (maksimal 200 data terakhir).</p>
+      <button class="btn bahaya" id="btnHapus">Hapus semua riwayat</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Riwayat prediksi</h2>
+    <div class="scroll" id="tabelRiwayat"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+const FITUR = {{ fitur | tojson }};
+const NAMA = {{ nama_fitur | tojson }};
+const WARNA = {
+  "Baik":"#2f9e5b","Sedang":"#2f7fc1","Tidak Sehat":"#e0a800",
+  "Sangat Tidak Sehat":"#d64533","Berbahaya":"#1c1c1c"
+};
+const CONTOH = {
+  "Baik":{pm10:30,pm25:40,so2:15,co:10,o3:20,no2:25},
+  "Sedang":{pm10:55,pm25:80,so2:30,co:15,o3:40,no2:60},
+  "Tidak Sehat":{pm10:120,pm25:150,so2:50,co:25,o3:60,no2:110}
+};
+const SATUAN_KET = {pm10:"Sub-indeks partikulat ≤ 10 µm",pm25:"Sub-indeks partikulat ≤ 2,5 µm",so2:"Sub-indeks sulfur dioksida",co:"Sub-indeks karbon monoksida",o3:"Sub-indeks ozon",no2:"Sub-indeks nitrogen dioksida"};
+const charts = {};
+
+const esc = s => String(s ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => (n === null || n === undefined) ? "—" : Number(n).toLocaleString("id-ID");
+const pct = n => (n * 100).toLocaleString("id-ID", {maximumFractionDigits: 1}) + "%";
+const warna = k => WARNA[k] || "#5c6f73";
+const pill = k => `<span class="pill" style="background:${warna(k)};${k==='Tidak Sehat'?'color:#1c1c1c':''}">${esc(k)}</span>`;
+
+async function api(url, opt) {
+  const r = await fetch(url, opt);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || "Terjadi kesalahan.");
+  return data;
+}
+function gambar(id, config) {
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(document.getElementById(id), config);
+}
+function tampilPesan(el, teks, jenis) {
+  el.innerHTML = teks ? `<div class="msg ${jenis}" role="status">${esc(teks)}</div>` : "";
+}
+
+/* ---------- Tab ---------- */
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => pindah(b.dataset.tab)));
+function pindah(nama) {
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === nama));
+  document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("aktif", s.id === "tab-" + nama));
+  if (nama === "riwayat") muatRiwayat();
+  history.replaceState(null, "", "#" + nama);
+}
+
+/* ---------- Dashboard ---------- */
+function renderDashboard(d) {
+  const totalKosong = Object.values(d.kosong).reduce((a, b) => a + b, 0);
+  const stat = (a, b) => `<div class="card stat"><b>${a}</b><span>${b}</span></div>`;
+  document.getElementById("statDataset").innerHTML =
+    stat(fmt(d.baris), "baris data") + stat(d.fitur.length, "fitur (polutan)") +
+    stat(Object.keys(d.distribusi).length, "kategori kualitas udara") + stat(fmt(totalKosong), "nilai kosong");
+
+  const labels = Object.keys(d.distribusi);
+  gambar("chDistribusi", {
+    type: "bar",
+    data: {labels, datasets: [{data: labels.map(k => d.distribusi[k]), backgroundColor: labels.map(warna), borderRadius: 4}]},
+    options: {maintainAspectRatio: false, plugins: {legend: {display: false}},
+              scales: {y: {beginAtZero: true, title: {display: true, text: "Jumlah data"}}}}
+  });
+
+  document.getElementById("tabelFitur").innerHTML =
+    "<tr><th>Kolom</th><th>Keterangan</th></tr>" +
+    d.fitur.map(f => `<tr><td>${esc(NAMA[f])}</td><td>${esc(SATUAN_KET[f])}</td></tr>`).join("") +
+    "<tr><td>kategori</td><td>Target prediksi (kategori ISPU)</td></tr>";
+
+  document.getElementById("tabelStatistik").innerHTML =
+    "<tr><th>Fitur</th><th class='num'>Rata-rata</th><th class='num'>Std</th><th class='num'>Min</th><th class='num'>Median</th><th class='num'>Maks</th><th class='num'>Kosong</th></tr>" +
+    d.fitur.map(f => { const s = d.statistik[f];
+      return `<tr><td>${esc(NAMA[f])}</td><td class="num">${fmt(s.mean)}</td><td class="num">${fmt(s.std)}</td><td class="num">${fmt(s.min)}</td><td class="num">${fmt(s["50%"])}</td><td class="num">${fmt(s.max)}</td><td class="num">${fmt(d.kosong[f])}</td></tr>`; }).join("");
+
+  document.getElementById("tabelPreview").innerHTML =
+    "<tr>" + d.kolom.map(c => `<th>${esc(c)}</th>`).join("") + "</tr>" +
+    d.preview.map(r => "<tr>" + d.kolom.map(c => `<td>${esc(r[c])}</td>`).join("") + "</tr>").join("");
+}
+
+document.getElementById("fileCsv").addEventListener("change", async e => {
+  const file = e.target.files[0]; if (!file) return;
+  const box = document.getElementById("msgUnggah");
+  tampilPesan(box, "Mengunggah dan melatih ulang model…", "ok");
+  const fd = new FormData(); fd.append("file", file);
+  try {
+    await api("/api/upload", {method: "POST", body: fd});
+    tampilPesan(box, "Dataset diperbarui dan model dilatih ulang.", "ok");
+    await muatStatus();
+  } catch (err) { tampilPesan(box, err.message, "err"); }
+  e.target.value = "";
+});
+
+/* ---------- Training ---------- */
+const fmtParam = p => Object.entries(p).map(([k, v]) => `${k}=${v === null ? "None" : v}`).join(", ");
+
+function renderBanding(p) {
+  const h = p.hasil;
+  const baris = h.map(r => `<tr${r.algoritma === p.terbaik ? ' style="background:#e6f5ec;font-weight:700"' : ""}>
+      <td>${esc(r.algoritma)}${r.algoritma === p.terbaik ? " ✓" : ""}</td><td>${esc(fmtParam(r.parameter))}</td>
+      <td class="num">${r.kombinasi}</td><td class="num">${pct(r.akurasi_cv)}</td>
+      <td class="num">${pct(r.akurasi_uji)}</td><td class="num">${pct(r.f1_uji)}</td></tr>`).join("");
+  document.getElementById("hasilBanding").innerHTML = `
+    <div class="scroll" style="margin-top:14px"><table>
+      <tr><th>Algoritma</th><th>Parameter terbaik</th><th class="num">Kombinasi</th><th class="num">Akurasi CV</th><th class="num">Akurasi uji</th><th class="num">F1 uji</th></tr>${baris}</table></div>
+    <p class="small muted" style="margin-top:10px">Model terbaik: <b>${esc(p.terbaik)}</b> (validasi silang ${p.lipatan} lipatan, ${esc(p.waktu)}). Model ini sudah aktif untuk prediksi.</p>
+    <div class="chart-box" style="margin-top:12px"><canvas id="chBanding"></canvas></div>`;
+  gambar("chBanding", {type: "bar",
+    data: {labels: h.map(r => r.algoritma), datasets: [
+      {label: "Akurasi CV (data latih)", data: h.map(r => +(r.akurasi_cv * 100).toFixed(2)), backgroundColor: "#0f6b66", borderRadius: 4},
+      {label: "Akurasi data uji", data: h.map(r => +(r.akurasi_uji * 100).toFixed(2)), backgroundColor: "#7cc5bd", borderRadius: 4}]},
+    options: {maintainAspectRatio: false, plugins: {legend: {position: "bottom"}},
+              scales: {y: {min: 80, max: 100, title: {display: true, text: "Akurasi (%)"}}}}});
+}
+
+document.getElementById("btnBanding").addEventListener("click", async e => {
+  const tombol = e.target, box = document.getElementById("msgBanding");
+  tombol.disabled = true; tombol.textContent = "Memproses… mohon tunggu";
+  tampilPesan(box, "");
+  try {
+    const r = await api("/api/compare", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({test_size: document.getElementById("testSize").value / 100})});
+    renderBanding(r.perbandingan); renderPreprocessing(r.model.preprocessing); renderModel(r.model);
+    tampilPesan(box, `Selesai. Model terbaik: ${r.perbandingan.terbaik}.`, "ok");
+  } catch (err) { tampilPesan(box, err.message, "err"); }
+  tombol.disabled = false; tombol.textContent = "Jalankan perbandingan dan tuning";
+});
+function renderPreprocessing(p) {
+  const tv = Object.entries(p.nilai_tidak_valid).filter(([, n]) => n > 0).map(([f, n]) => `${NAMA[f]} (${n})`).join(", ") || "tidak ada";
+  const kosong = Object.values(p.nilai_kosong_diisi).reduce((a, b) => a + b, 0);
+  const li = [
+    `Data awal: <b>${fmt(p.baris_awal)}</b> baris`,
+    `Baris duplikat dihapus: <b>${fmt(p.duplikat_dihapus)}</b>`,
+    `Baris tanpa label atau berlabel “Tidak Ada Data” dihapus: <b>${fmt(p.tanpa_label_dihapus)}</b>`,
+    `Kategori langka (kurang dari 10 data) dihapus: ${esc(Object.entries(p.kelas_langka_dihapus || {}).map(([k, n]) => `${k} (${n})`).join(', ') || 'tidak ada')}`,
+    `Nilai tidak valid (negatif atau di atas 500) dijadikan kosong: ${esc(tv)}`,
+    `Total nilai kosong yang akan diisi median: <b>${fmt(kosong)}</b>`,
+    `Standarisasi fitur dengan StandardScaler`,
+    `Data akhir: <b>${fmt(p.baris_akhir)}</b> baris`
+  ];
+  document.getElementById("langkahPre").innerHTML = li.map(x => `<li>${x}</li>`).join("");
+}
+
+function renderModel(m) {
+  document.getElementById("infoModel").textContent = `Model aktif: ${m.algoritma} · akurasi ${pct(m.akurasi)}`;
+  const kotak = (a, b) => `<div class="card stat"><b>${a}</b><span>${b}</span></div>`;
+  const maks = Math.max(...m.matriks.flat(), 1);
+  const cm = "<table class='cm'><tr><th>Aktual ↓ / Prediksi →</th>" + m.labels.map(l => `<th>${esc(l)}</th>`).join("") + "</tr>" +
+    m.matriks.map((baris, i) => `<tr><th style="text-align:left">${esc(m.labels[i])}</th>` +
+      baris.map((v, j) => { const a = v / maks;
+        const gelap = a > .5;
+        return `<td class="${i===j?'diag':''}" style="background:rgba(15,107,102,${(a*.85).toFixed(2)});color:${gelap?'#fff':'#15262b'}">${v}</td>`; }).join("") + "</tr>").join("") + "</table>";
+  const kls = "<table><tr><th>Kategori</th><th class='num'>Presisi</th><th class='num'>Recall</th><th class='num'>F1</th><th class='num'>Data uji</th></tr>" +
+    m.laporan_kelas.map(k => `<tr><td>${pill(k.kelas)}</td><td class="num">${k.presisi}</td><td class="num">${k.recall}</td><td class="num">${k.f1}</td><td class="num">${k.jumlah}</td></tr>`).join("") + "</table>";
+
+  document.getElementById("hasilTraining").innerHTML = `
+    <div class="grid g4">
+      <div class="card stat"><span>Akurasi data uji</span><b class="big" style="display:block;margin-top:4px">${pct(m.akurasi)}</b></div>
+      ${kotak(pct(m.presisi), "presisi (rata-rata makro)")}
+      ${kotak(pct(m.recall), "recall (rata-rata makro)")}
+      ${kotak(pct(m.f1), "F1-score (rata-rata makro)")}
+      ${m.akurasi_cv !== null ? kotak(pct(m.akurasi_cv), `akurasi validasi silang (${m.lipatan_cv} lipatan)`) : ""}
+    </div>
+    <p class="muted small" style="margin:10px 2px 0">${esc(m.algoritma)} · ${fmt(m.n_latih)} data latih, ${fmt(m.n_uji)} data uji · dilatih ${esc(m.waktu_latih)} (${m.durasi_detik} detik)${m.parameter && Object.keys(m.parameter).length ? '<br>Parameter: ' + esc(fmtParam(m.parameter)) : ''}</p>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h2>Confusion matrix</h2><div class="scroll">${cm}</div></div>
+      <div class="card"><h2>Performa tiap kategori</h2><div class="scroll">${kls}</div></div>
+    </div>
+    ${m.pentingnya_fitur ? `<div class="card" style="margin-top:16px"><h2>Pengaruh tiap fitur</h2><div class="chart-box"><canvas id="chFitur"></canvas></div></div>` : ""}`;
+
+  if (m.pentingnya_fitur) {
+    const urut = Object.entries(m.pentingnya_fitur).sort((a, b) => b[1] - a[1]);
+    gambar("chFitur", {
+      type: "bar",
+      data: {labels: urut.map(x => x[0]), datasets: [{data: urut.map(x => x[1]), backgroundColor: "#0f6b66", borderRadius: 4}]},
+      options: {indexAxis: "y", maintainAspectRatio: false, plugins: {legend: {display: false}},
+                scales: {x: {beginAtZero: true, title: {display: true, text: "Tingkat pengaruh"}}}}
+    });
+  }
+  document.getElementById("algoritma").value = m.algoritma;
+}
+
+document.getElementById("testSize").addEventListener("input", e => document.getElementById("testLabel").textContent = e.target.value);
+document.getElementById("btnLatih").addEventListener("click", async e => {
+  const tombol = e.target, box = document.getElementById("msgLatih");
+  tombol.disabled = true; tombol.textContent = "Melatih…"; tampilPesan(box, "");
+  try {
+    const m = await api("/api/train", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({algoritma: document.getElementById("algoritma").value, test_size: document.getElementById("testSize").value / 100})});
+    renderPreprocessing(m.preprocessing); renderModel(m);
+    tampilPesan(box, "Model berhasil dilatih dan siap dipakai untuk prediksi.", "ok");
+  } catch (err) { tampilPesan(box, err.message, "err"); }
+  tombol.disabled = false; tombol.textContent = "Latih model";
+});
+
+/* ---------- Prediksi ---------- */
+document.getElementById("contoh").innerHTML = Object.keys(CONTOH).map(k =>
+  `<button type="button" class="chip" data-k="${esc(k)}"><i style="background:${warna(k)}"></i>${esc(k)}</button>`).join("");
+document.getElementById("contoh").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  FITUR.forEach(f => document.getElementById("in-" + f).value = CONTOH[b.dataset.k][f]);
+});
+
+document.getElementById("formPrediksi").addEventListener("submit", async e => {
+  e.preventDefault();
+  const box = document.getElementById("msgPrediksi"), tombol = document.getElementById("btnPrediksi");
+  const data = {};
+  for (const f of FITUR) {
+    const v = document.getElementById("in-" + f).value;
+    if (v === "") { tampilPesan(box, `Isi nilai ${NAMA[f]} terlebih dahulu.`, "err"); return; }
+    data[f] = v;
+  }
+  tombol.disabled = true; tampilPesan(box, "");
+  try {
+    renderHasil(await api("/api/predict", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)}));
+  } catch (err) { tampilPesan(box, err.message, "err"); }
+  tombol.disabled = false;
+});
+
+function renderHasil(h) {
+  const teks = h.prediksi === "Tidak Sehat" ? "#1c1c1c" : "#fff";
+  const cocok = h.ispu.kategori === h.prediksi;
+  document.getElementById("hasilPrediksi").innerHTML = `
+    <div class="stack">
+      <div class="hasil" style="background:${warna(h.prediksi)};color:${teks}">
+        <div class="small" style="opacity:.9">Prediksi kualitas udara</div>
+        <div class="kat">${esc(h.prediksi)}</div>
+        <div class="kyn">Keyakinan model ${pct(h.keyakinan)}</div>
+        <p style="margin-top:12px">${esc(h.saran)}</p>
+      </div>
+      <div class="card">
+        <h3>Peluang tiap kategori</h3>
+        <div class="chart-box" style="height:220px"><canvas id="chPeluang"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Nilai sub-indeks yang diinput</h3>
+        <div class="chart-box" style="height:220px"><canvas id="chIspu"></canvas></div>
+        <p class="small muted" style="margin-top:10px">Aturan ISPU (nilai tertinggi): ${esc(h.ispu.parameter_kritis)} dominan dengan indeks ${h.ispu.nilai}, kategori ${pill(h.ispu.kategori)}.
+        ${cocok ? "Sama dengan prediksi model." : "Berbeda dengan prediksi model: bisa karena nilai dekat batas kategori, atau kategori itu tidak ada di data latih."}</p>
+      </div>
+    </div>`;
+  const kl = Object.keys(h.peluang);
+  gambar("chPeluang", {type: "bar",
+    data: {labels: kl, datasets: [{data: kl.map(k => +(h.peluang[k] * 100).toFixed(1)), backgroundColor: kl.map(warna), borderRadius: 4}]},
+    options: {maintainAspectRatio: false, plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, max: 100, title: {display: true, text: "Peluang (%)"}}}}});
+  const pl = Object.keys(h.ispu.sub_indeks);
+  const warnaIdx = v => v <= 50 ? WARNA["Baik"] : v <= 100 ? WARNA["Sedang"] : v <= 200 ? WARNA["Tidak Sehat"] : v <= 300 ? WARNA["Sangat Tidak Sehat"] : WARNA["Berbahaya"];
+  gambar("chIspu", {type: "bar",
+    data: {labels: pl, datasets: [{data: pl.map(p => h.ispu.sub_indeks[p]), backgroundColor: pl.map(p => warnaIdx(h.ispu.sub_indeks[p])), borderRadius: 4}]},
+    options: {maintainAspectRatio: false, plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, title: {display: true, text: "Sub-indeks"}}}}});
+}
+
+/* ---------- Riwayat ---------- */
+async function muatRiwayat() {
+  const data = await api("/api/history");
+  const box = document.getElementById("tabelRiwayat");
+  if (!data.length) {
+    box.innerHTML = '<div class="kosong">Belum ada prediksi. Coba buat satu di menu Prediksi.</div>';
+  } else {
+    box.innerHTML = "<table><tr><th>#</th><th>Waktu</th>" + FITUR.map(f => `<th class='num'>${esc(NAMA[f])}</th>`).join("") +
+      "<th>Hasil</th><th class='num'>Keyakinan</th><th>Algoritma</th></tr>" +
+      data.map(r => `<tr><td>${r.id}</td><td>${esc(r.waktu)}</td>` + FITUR.map(f => `<td class="num">${fmt(r.input[f])}</td>`).join("") +
+        `<td>${pill(r.prediksi)}</td><td class="num">${pct(r.keyakinan)}</td><td>${esc(r.algoritma)}</td></tr>`).join("") + "</table>";
+  }
+  const hitung = {};
+  data.forEach(r => hitung[r.prediksi] = (hitung[r.prediksi] || 0) + 1);
+  const kl = Object.keys(hitung);
+  gambar("chRiwayat", {type: "doughnut",
+    data: {labels: kl.length ? kl : ["Belum ada data"], datasets: [{data: kl.length ? kl.map(k => hitung[k]) : [1], backgroundColor: kl.length ? kl.map(warna) : ["#d8e1de"]}]},
+    options: {maintainAspectRatio: false, plugins: {legend: {position: "bottom"}}}});
+}
+document.getElementById("btnHapus").addEventListener("click", async () => {
+  if (!confirm("Hapus semua riwayat prediksi?")) return;
+  await api("/api/history", {method: "DELETE"}); muatRiwayat();
+});
+
+/* ---------- Awal ---------- */
+async function muatStatus() {
+  try {
+    const s = await api("/api/status");
+    renderDashboard(s.dataset); renderPreprocessing(s.preprocessing);
+    if (s.model) renderModel(s.model);
+    if (s.perbandingan) renderBanding(s.perbandingan); else document.getElementById("hasilBanding").innerHTML = "";
+  } catch (err) {
+    document.getElementById("statDataset").innerHTML = `<div class="card msg err">${esc(err.message)}</div>`;
+  }
+}
+muatStatus();
+const awal = location.hash.replace("#", "");
+if (["dashboard", "training", "prediksi", "riwayat"].includes(awal)) pindah(awal);
+</script>
+</body>
+</html>

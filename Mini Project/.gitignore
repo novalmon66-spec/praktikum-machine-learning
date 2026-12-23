@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+model/
+data/riwayat.json
+data/*.upload.csv
+.env
+.DS_Store
+.vscode/
